@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=yes">
+  <title>Irregular Verbs Lab | Learn English</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: linear-gradient(145deg, #eef2f7 0%, #d9e0e8 100%);
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 1.5rem;
+    }
+
+    /* main card */
+    .card {
+      max-width: 680px;
+      width: 100%;
+      background: #ffffff;
+      border-radius: 2.5rem;
+      box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.25), 0 4px 12px rgba(0, 0, 0, 0.05);
+      padding: 2rem 1.8rem 2.2rem;
+      transition: all 0.2s ease;
+    }
+
+    /* header + progress */
+    .progress-area {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      margin-bottom: 1.8rem;
+      gap: 0.5rem;
+    }
+
+    .badge {
+      background: #f0f3f8;
+      padding: 0.4rem 1rem;
+      border-radius: 60px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #1f2a3e;
+      letter-spacing: 0.3px;
+    }
+
+    .score {
+      background: #2c3e66;
+      color: white;
+      padding: 0.4rem 1.2rem;
+      border-radius: 60px;
+      font-weight: 700;
+      font-size: 1rem;
+      box-shadow: inset 0 1px 1px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.05);
+    }
+
+    /* main verb display */
+    .verb-display {
+      text-align: center;
+      margin: 1.2rem 0 1.8rem;
+    }
+
+    .infinitive {
+      font-size: 4rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #1f2e4a, #2c3e66);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      text-shadow: 0 2px 5px rgba(0,0,0,0.03);
+      word-break: break-word;
+    }
+
+    .hint-text {
+      font-size: 0.9rem;
+      color: #5b6e8c;
+      margin-top: 0.4rem;
+      font-weight: 500;
+    }
+
+    /* input fields */
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+      margin-bottom: 2rem;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .field label {
+      font-weight: 600;
+      color: #1f2a3e;
+      font-size: 0.9rem;
+      letter-spacing: 0.3px;
+      margin-left: 0.25rem;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 1rem 1.2rem;
+      font-size: 1.25rem;
+      font-family: 'Inter', monospace;
+      font-weight: 500;
+      border: 2px solid #e2e8f0;
+      border-radius: 1.8rem;
+      background: #fefefe;
+      transition: all 0.2s ease;
+      outline: none;
+      color: #0f172a;
+      letter-spacing: 0.3px;
+    }
+
+    .field input:focus {
+      border-color: #6c8fc7;
+      box-shadow: 0 0 0 3px rgba(44, 62, 102, 0.2);
+    }
+
+    /* dynamic validation colors (applied via JS) */
+    .field input.correct-highlight {
+      background-color: #d0f0d0;
+      border-color: #2b8c4a;
+      transition: background 0.15s;
+    }
+
+    .field input.error-highlight {
+      background-color: #ffe0df;
+      border-color: #d1453b;
+    }
+
+    /* button row */
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      justify-content: space-between;
+      margin: 0.5rem 0 0.2rem;
+    }
+
+    button {
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 1rem;
+      padding: 0.85rem 1.4rem;
+      border: none;
+      border-radius: 3rem;
+      cursor: pointer;
+      transition: 0.2s;
+      background: #edf2f7;
+      color: #1e2f47;
+      flex: 1;
+      min-width: 110px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    .btn-check {
+      background: #2c3e66;
+      color: white;
+      box-shadow: 0 4px 8px rgba(44, 62, 102, 0.2);
+    }
+
+    .btn-check:hover {
+      background: #1f2e4a;
+    }
+
+    .btn-next {
+      background: #2b8c4a;
+      color: white;
+    }
+
+    .btn-next:disabled, .btn-next.disabled-btn {
+      background: #cbd5e1;
+      color: #5b6e8c;
+      cursor: not-allowed;
+      opacity: 0.6;
+      transform: none;
+    }
+
+    .btn-play-again {
+      background: #e67e22;
+      color: white;
+      width: 100%;
+      margin-top: 0.5rem;
+      text-align: center;
+      justify-content: center;
+    }
+
+    /* feedback message */
+    .feedback {
+      background: #f8fafc;
+      margin-top: 1.5rem;
+      padding: 1rem;
+      border-radius: 1.5rem;
+      font-size: 0.9rem;
+      text-align: center;
+      color: #1e2f47;
+      font-weight: 500;
+      border-left: 4px solid #cddae9;
+    }
+
+    .feedback strong {
+      font-weight: 700;
+    }
+
+    /* completion state */
+    .completion-message {
+      text-align: center;
+      background: #e8f3ed;
+      border-radius: 2rem;
+      padding: 1.8rem;
+      margin: 1rem 0;
+    }
+
+    .great-text {
+      font-size: 2rem;
+      font-weight: 800;
+      color: #1f6e43;
+      margin-bottom: 1rem;
+    }
+
+    /* responsive */
+    @media (max-width: 550px) {
+      .card {
+        padding: 1.5rem;
+      }
+      .infinitive {
+        font-size: 2.8rem;
+      }
+      button {
+        padding: 0.7rem 1rem;
+        font-size: 0.9rem;
+      }
+      .field input {
+        font-size: 1rem;
+        padding: 0.85rem 1rem;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .actions {
+        flex-direction: column;
+      }
+      button {
+        width: 100%;
+      }
+    }
+
+    footer {
+      font-size: 0.7rem;
+      text-align: center;
+      margin-top: 2rem;
+      color: #8a99b0;
+    }
+  </style>
+</head>
+<body>
+
+<div class="card" id="appRoot">
+  <div class="progress-area">
+    <span class="badge">📘 IRREGULAR VERBS</span>
+    <span class="score" id="scoreDisplay">Score: 0 / 10</span>
+  </div>
+
+  <!-- dynamic content will be injected here -->
+  <div id="dynamicContent"></div>
+  <footer>✨ Type Past Simple & Past Participle</footer>
+</div>
+
+<script>
+  // ---------- DATABASE: 10 irregular verbs (infinitive, past simple, past participle) ----------
+  const VERBS_DATA = [
+    { infinitive: "go", pastSimple: "went", pastParticiple: "gone" },
+    { infinitive: "see", pastSimple: "saw", pastParticiple: "seen" },
+    { infinitive: "eat", pastSimple: "ate", pastParticiple: "eaten" },
+    { infinitive: "take", pastSimple: "took", pastParticiple: "taken" },
+    { infinitive: "give", pastSimple: "gave", pastParticiple: "given" },
+    { infinitive: "write", pastSimple: "wrote", pastParticiple: "written" },
+    { infinitive: "break", pastSimple: "broke", pastParticiple: "broken" },
+    { infinitive: "speak", pastSimple: "spoke", pastParticiple: "spoken" },
+    { infinitive: "think", pastSimple: "thought", pastParticiple: "thought" },
+    { infinitive: "buy", pastSimple: "bought", pastParticiple: "bought" }
+  ];
+
+  // ---------- APP STATE ----------
+  let currentIndex = 0;             // 0-based, which verb we are at
+  let score = 0;                   // number of correctly answered verbs (total)
+  let isCurrentCorrect = false;    // has user answered current verb correctly? (used to lock Next, avoid double counting)
+  let nextEnabled = false;          // derived from isCurrentCorrect, but explicit flag for clarity
+  let waitingForReset = false;      // block check during color feedback timeout (avoid spam)
+  let timeoutId = null;             // to clear previous timeouts if needed
+
+  // DOM elements (we'll create dinamically but store references)
+  let rootContainer;
+  let scoreSpan;
+  let dynamicContainer;
+
+  // Helper: update score UI
+  function updateScoreUI() {
+    if (scoreSpan) scoreSpan.innerText = `Score: ${score} / 10`;
+  }
+
+  // Show correct answers in feedback when user makes a mistake
+  function showFeedbackMessage(isError, correctPastSimple, correctPastParticiple) {
+    const feedbackDiv = document.getElementById('feedbackMsg');
+    if (!feedbackDiv) return;
+    if (isError) {
+      feedbackDiv.innerHTML = `❌ <strong>Incorrect!</strong> Correct forms: <strong>${correctPastSimple}</strong> (Past Simple) & <strong>${correctPastParticiple}</strong> (Past Participle)`;
+      feedbackDiv.style.background = "#fff0ed";
+      feedbackDiv.style.borderLeftColor = "#d1453b";
+    } else {
+      feedbackDiv.innerHTML = `✅ <strong>Perfect!</strong> Great answer! Press "Next" to continue.`;
+      feedbackDiv.style.background = "#eef6ef";
+      feedbackDiv.style.borderLeftColor = "#2b8c4a";
+    }
+  }
+
+  // clear feedback (neutral)
+  function clearFeedback(neutral = true) {
+    const feedbackDiv = document.getElementById('feedbackMsg');
+    if (!feedbackDiv) return;
+    if (neutral) {
+      feedbackDiv.innerHTML = `📝 Type both forms and hit "Check"`;
+      feedbackDiv.style.background = "#f8fafc";
+      feedbackDiv.style.borderLeftColor = "#cddae9";
+    }
+  }
+
+  // remove all input highlight classes
+  function resetInputHighlights() {
+    const pastSimpleInput = document.getElementById('pastSimpleInput');
+    const pastPartInput = document.getElementById('pastPartInput');
+    if (pastSimpleInput) {
+      pastSimpleInput.classList.remove('correct-highlight', 'error-highlight');
+    }
+    if (pastPartInput) {
+      pastPartInput.classList.remove('correct-highlight', 'error-highlight');
+    }
+  }
+
+  // enable/disable next button (based on nextEnabled flag)
+  function setNextButtonState() {
+    const nextBtn = document.getElementById('nextButton');
+    if (nextBtn) {
+      if (nextEnabled && !waitingForReset) {
+        nextBtn.disabled = false;
+        nextBtn.classList.remove('disabled-btn');
+      } else {
+        nextBtn.disabled = true;
+        nextBtn.classList.add('disabled-btn');
+      }
+    }
+  }
+
+  // clear any pending timeout to avoid conflicts
+  function clearPendingTimeout() {
+    if (timeoutId) {
+      clearTimeout(timeoutId);
+      timeoutId = null;
+    }
+  }
+
+  // after correct answer: apply green flash + increment score only once per verb, then enable next
+  function handleCorrectAnswer(pastSimpleValue, pastParticipleValue) {
+    if (isCurrentCorrect) return; // already processed, avoid double increment
+
+    // mark verb as correctly answered
+    isCurrentCorrect = true;
+    nextEnabled = true;
+    score++;
+    updateScoreUI();
+
+    // apply green highlight to fields
+    const psInput = document.getElementById('pastSimpleInput');
+    const ppInput = document.getElementById('pastPartInput');
+    if (psInput) psInput.classList.add('correct-highlight');
+    if (ppInput) ppInput.classList.add('correct-highlight');
+    
+    // show success feedback (correct message)
+    showFeedbackMessage(false, '', '');
+    
+    // set next button active
+    setNextButtonState();
+    
+    // after 1 second, remove green highlights (but keep fields as they are)
+    clearPendingTimeout();
+    timeoutId = setTimeout(() => {
+      if (psInput) psInput.classList.remove('correct-highlight');
+      if (ppInput) ppInput.classList.remove('correct-highlight');
+      timeoutId = null;
+      waitingForReset = false;
+      // re-check next button state (nothing else)
+      setNextButtonState();
+    }, 1000);
+  }
+
+  // handle wrong answer: show red, display correct answers in feedback, DO NOT increment score, keep next disabled
+  function handleWrongAnswer(correctPastSimple, correctPastParticiple) {
+    if (isCurrentCorrect) return; // already correct, no changes
+    
+    const psInput = document.getElementById('pastSimpleInput');
+    const ppInput = document.getElementById('pastPartInput');
+    if (psInput) {
+      psInput.classList.remove('correct-highlight');
+      psInput.classList.add('error-highlight');
+    }
+    if (ppInput) {
+      ppInput.classList.remove('correct-highlight');
+      ppInput.classList.add('error-highlight');
+    }
+    // show feedback with correct forms
+    showFeedbackMessage(true, correctPastSimple, correctPastParticiple);
+    
+    // ensure next stays disabled (because it's wrong)
+    if (nextEnabled) nextEnabled = false;
+    setNextButtonState();
+    
+    // remove red highlights after 1.2 seconds (better UX)
+    clearPendingTimeout();
+    timeoutId = setTimeout(() => {
+      if (psInput) psInput.classList.remove('error-highlight');
+      if (ppInput) ppInput.classList.remove('error-highlight');
+      timeoutId = null;
+      waitingForReset = false;
+    }, 1200);
+  }
+
+  // CHECK action: validate user inputs against current verb
+  function onCheck() {
+    // avoid checking during color animations or if already correctly answered (freeze after correct)
+    if (waitingForReset) return;
+    if (isCurrentCorrect) {
+      // already answered correctly: maybe show gentle reminder
+      const feedbackDiv = document.getElementById('feedbackMsg');
+      if (feedbackDiv) {
+        feedbackDiv.innerHTML = `🏆 Already correct! Press "Next" to continue.`;
+        feedbackDiv.style.background = "#fff8e7";
+      }
+      return;
+    }
+    
+    const currentVerb = VERBS_DATA[currentIndex];
+    if (!currentVerb) return;
+    
+    const pastSimpleInput = document.getElementById('pastSimpleInput');
+    const pastPartInput = document.getElementById('pastPartInput');
+    if (!pastSimpleInput || !pastPartInput) return;
+    
+    const userPastSimple = pastSimpleInput.value.trim().toLowerCase();
+    const userPastParticiple = pastPartInput.value.trim().toLowerCase();
+    const correctPastSimple = currentVerb.pastSimple.toLowerCase();
+    const correctPastParticiple = currentVerb.pastParticiple.toLowerCase();
+    
+    const isPastSimpleCorrect = (userPastSimple === correctPastSimple);
+    const isPastPartCorrect = (userPastParticiple === correctPastParticiple);
+    
+    if (isPastSimpleCorrect && isPastPartCorrect) {
+      waitingForReset = true;
+      handleCorrectAnswer(userPastSimple, userPastParticiple);
+    } else {
+      waitingForReset = true;
+      handleWrongAnswer(correctPastSimple, correctPastParticiple);
+    }
+  }
+  
+  // move to next verb (when next is enabled)
+  function onNext() {
+    if (!nextEnabled || waitingForReset) return;
+    if (!isCurrentCorrect) return; // safety: should not happen
+    
+    // check if we have completed all 10 verbs
+    if (currentIndex + 1 >= VERBS_DATA.length) {
+      // Completed all verbs! Show completion state with "Great job!" and Play again
+      renderCompletionScreen();
+      return;
+    }
+    
+    // move to next verb
+    currentIndex++;
+    // reset state for new verb
+    isCurrentCorrect = false;
+    nextEnabled = false;
+    waitingForReset = false;
+    if (timeoutId) clearTimeout(timeoutId);
+    timeoutId = null;
+    
+    // re-render verb card (preserving score and updated currentIndex)
+    renderVerbCard();
+  }
+  
+  // play again: reset everything
+  function resetGame() {
+    // kill any pending timeouts
+    if (timeoutId) clearTimeout(timeoutId);
+    timeoutId = null;
+    currentIndex = 0;
+    score = 0;
+    isCurrentCorrect = false;
+    nextEnabled = false;
+    waitingForReset = false;
+    updateScoreUI();
+    renderVerbCard();
+  }
+  
+  // render completion screen (great job! + play again)
+  function renderCompletionScreen() {
+    dynamicContainer.innerHTML = `
+      <div class="completion-message">
+        <div class="great-text">🎉 Great job! 🎉</div>
+        <p style="margin-bottom: 1.5rem; font-size: 1.1rem;">You mastered all 10 irregular verbs!</p>
+        <button id="playAgainBtn" class="btn-play-again" style="background:#2c3e66; max-width: 260px; margin: 0 auto;">🔁 Play again</button>
+      </div>
+      <div class="feedback" id="feedbackMsg">✨ Amazing work! Restart to practice more.</div>
+    `;
+    const playBtn = document.getElementById('playAgainBtn');
+    if (playBtn) {
+      playBtn.addEventListener('click', () => {
+        resetGame();
+      });
+    }
+    // hide action buttons area? just keep style: but ensure no next/check interference — we replace entire content, so fine
+    // also hide progress indicator? but it's still visible because score display remains progress bar
+    // update score display = 10/10 is fine.
+  }
+  
+  // render main verb card with input fields, check & next buttons
+  function renderVerbCard() {
+    if (!dynamicContainer) return;
+    const currentVerbObj = VERBS_DATA[currentIndex];
+    if (!currentVerbObj) return;
+    
+    const infinitive = currentVerbObj.infinitive;
+    
+    // construct HTML
+    const html = `
+      <div class="verb-display">
+        <div class="infinitive">${infinitive}</div>
+        <div class="hint-text">✏️ infinitive · type past forms below</div>
+      </div>
+      
+      <div class="input-group">
+        <div class="field">
+          <label>📘 Past Simple (V2)</label>
+          <input type="text" id="pastSimpleInput" placeholder="e.g. went" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="field">
+          <label>📗 Past Participle (V3)</label>
+          <input type="text" id="pastPartInput" placeholder="e.g. gone" autocomplete="off" spellcheck="false">
+        </div>
+      </div>
+      
+      <div class="actions">
+        <button id="checkButton" class="btn-check">✅ Check</button>
+        <button id="nextButton" class="btn-next" disabled>➡️ Next</button>
+      </div>
+      
+      <div class="feedback" id="feedbackMsg">📝 Type both forms and hit "Check"</div>
+    `;
+    
+    dynamicContainer.innerHTML = html;
+    
+    // attach event listeners after rendering
+    const checkBtn = document.getElementById('checkButton');
+    const nextBtn = document.getElementById('nextButton');
+    const pastSimpleInput = document.getElementById('pastSimpleInput');
+    const pastPartInput = document.getElementById('pastPartInput');
+    
+    if (checkBtn) checkBtn.addEventListener('click', onCheck);
+    if (nextBtn) nextBtn.addEventListener('click', onNext);
+    
+    // enable Enter key on inputs to trigger check
+    if (pastSimpleInput) {
+      pastSimpleInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') onCheck();
+      });
+    }
+    if (pastPartInput) {
+      pastPartInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') onCheck();
+      });
+    }
+    
+    // reset any residual highlights or flags
+    if (!isCurrentCorrect) {
+      // ensure fields are clean
+      if (pastSimpleInput) pastSimpleInput.value = '';
+      if (pastPartInput) pastPartInput.value = '';
+      resetInputHighlights();
+    } else {
+      // this case shouldn't happen if we start new verb, but safety: if somehow correct flag remains then clear?
+      // but after moving to new verb isCurrentCorrect = false, so this is fine.
+    }
+    
+    // ensure next button state matches (should be disabled because not answered yet)
+    nextEnabled = false;
+    setNextButtonState();
+    clearFeedback(true);
+  }
+  
+  // Initial render & manage global root
+  function initApp() {
+    rootContainer = document.getElementById('appRoot');
+    scoreSpan = document.getElementById('scoreDisplay');
+    dynamicContainer = document.getElementById('dynamicContent');
+    
+    if (!dynamicContainer) return;
+    updateScoreUI();
+    renderVerbCard();
+  }
+  
+  // start everything when DOM ready
+  document.addEventListener('DOMContentLoaded', initApp);
+</script>
+</body>
+</html>
